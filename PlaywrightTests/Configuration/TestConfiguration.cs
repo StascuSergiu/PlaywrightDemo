@@ -33,6 +33,14 @@ public static class TestConfiguration
         public static bool CaptureOnSuccess => ConfigurationManager.Configuration.Screenshots.CaptureOnSuccess;
     }
 
+    public static class Videos
+    {
+        public static bool RecordVideo => ConfigurationManager.Configuration.Videos.RecordVideo;
+        public static string VideoPath => ConfigurationManager.Configuration.Videos.VideoPath;
+        public static bool RecordOnFailure => ConfigurationManager.Configuration.Videos.RecordOnFailure;
+        public static bool RecordOnSuccess => ConfigurationManager.Configuration.Videos.RecordOnSuccess;
+    }
+
     public static class Browser
     {
         public static bool Headless => ConfigurationManager.Configuration.Browser.Headless;

@@ -53,8 +53,8 @@ public static class BrowserConfiguration
         public static bool TakeScreenshotOnFailure => ConfigurationManager.Configuration.Screenshots.CaptureOnFailure;
         public static bool TakeScreenshotOnStepFailure => ConfigurationManager.Configuration.Screenshots.CaptureOnFailure;
         public static int StepTimeout => ConfigurationManager.Configuration.Timeouts.DefaultTimeout;
-        public const bool RecordVideo = false;
-        public const string VideoPath = "test-results/videos";
+        public static bool RecordVideo => ConfigurationManager.Configuration.Videos.RecordVideo;
+        public static string VideoPath => ConfigurationManager.Configuration.Videos.VideoPath;
         public static string ScreenshotPath => ConfigurationManager.Configuration.Screenshots.ScreenshotPath;
     }
 }

@@ -101,6 +101,36 @@ public class BddTestBase
             Console.WriteLine($"Error taking screenshot: {ex.Message}");
         }
     }
+    
+    protected async Task SaveVideoAsync(string name)
+    {
+        if (Context == null)
+        {
+            Console.WriteLine("Cannot save video: Context is null");
+            return;
+        }
+
+        try
+        {
+            foreach (var page in Context.Pages)
+            {
+                var video = page.Video;
+                if (video != null)
+                {
+                    var timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+                    var videoPath = Path.Combine(BrowserConfiguration.BddSettings.VideoPath, $"{name}_{timestamp}.webm");
+
+                    Directory.CreateDirectory(Path.GetDirectoryName(videoPath)!);
+                    await video.SaveAsAsync(videoPath);
+                    Console.WriteLine($"Video saved to: {Path.GetFullPath(videoPath)}");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error saving video: {ex.Message}");
+        }
+    }
 
     protected async Task NavigateToBaseUrl()
     {
@@ -108,7 +138,7 @@ public class BddTestBase
         {
             throw new InvalidOperationException("Page is not initialized. Make sure BeforeScenario executed properly.");
         }
-        
+
         await Page.GotoAsync(TestConfiguration.Urls.BaseUrl);
     }
 }

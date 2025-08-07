@@ -8,6 +8,7 @@ public class TestConfigurationModel
     public TestDataConfig TestData { get; set; } = new();
     public BrowserConfig Browser { get; set; } = new();
     public ScreenshotsConfig Screenshots { get; set; } = new();
+    public VideosConfig Videos { get; set; } = new();
     public LoggingConfig Logging { get; set; } = new();
 }
 
@@ -57,6 +58,14 @@ public class ScreenshotsConfig
     public string ScreenshotPath { get; set; } = string.Empty;
     public bool CaptureOnFailure { get; set; }
     public bool CaptureOnSuccess { get; set; }
+}
+
+public class VideosConfig
+{
+    public bool RecordVideo { get; set; }
+    public string VideoPath { get; set; } = string.Empty;
+    public bool RecordOnFailure { get; set; }
+    public bool RecordOnSuccess { get; set; }
 }
 
 public class LoggingConfig

@@ -4,7 +4,7 @@ public static class TestConfiguration
 {
     public static class Urls
     {
-        public static string BaseUrl => ConfigurationManager.GetBaseUrl();
+        public static string BaseUrl => ConfigurationManager.Configuration.Urls.BaseUrl;
     }
 
     public static class Timeouts
@@ -47,15 +47,5 @@ public static class TestConfiguration
         public static string Level => ConfigurationManager.Configuration.Logging.Level;
         public static bool EnableConsoleOutput => ConfigurationManager.Configuration.Logging.EnableConsoleOutput;
         public static bool EnableFileOutput => ConfigurationManager.Configuration.Logging.EnableFileOutput;
-    }
-
-    public static class Environment
-    {
-        public static string Current => ConfigurationManager.Configuration.Environment;
-        
-        public static void Set(string environment)
-        {
-            ConfigurationManager.SetEnvironment(environment);
-        }
     }
 }

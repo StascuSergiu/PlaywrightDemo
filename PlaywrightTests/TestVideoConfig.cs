@@ -10,5 +10,4 @@ Console.WriteLine($"  - Record On Failure: {TestConfiguration.Videos.RecordOnFai
 Console.WriteLine($"  - Record On Success: {TestConfiguration.Videos.RecordOnSuccess}");
 Console.WriteLine($"  - FPS: {TestConfiguration.Videos.Fps}");
 Console.WriteLine($"  - Quality: {TestConfiguration.Videos.Quality}");
-Console.WriteLine($"  - Video Bitrate: {TestConfiguration.Videos.VideoBitrate?.ToString() ?? "Auto"}");
 Console.WriteLine("=== Test Complete ===");

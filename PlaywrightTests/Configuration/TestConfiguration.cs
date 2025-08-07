@@ -41,7 +41,6 @@ public static class TestConfiguration
         public static bool RecordOnSuccess => ConfigurationManager.Configuration.Videos.RecordOnSuccess;
         public static int Fps => ConfigurationManager.Configuration.Videos.Fps;
         public static string Quality => ConfigurationManager.Configuration.Videos.Quality;
-        public static int? VideoBitrate => ConfigurationManager.Configuration.Videos.VideoBitrate;
     }
 
     public static class Browser

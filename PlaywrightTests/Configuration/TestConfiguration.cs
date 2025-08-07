@@ -39,7 +39,6 @@ public static class TestConfiguration
         public static string VideoPath => ConfigurationManager.Configuration.Videos.VideoPath;
         public static bool RecordOnFailure => ConfigurationManager.Configuration.Videos.RecordOnFailure;
         public static bool RecordOnSuccess => ConfigurationManager.Configuration.Videos.RecordOnSuccess;
-        public static int Fps => ConfigurationManager.Configuration.Videos.Fps;
         public static string Quality => ConfigurationManager.Configuration.Videos.Quality;
     }
 

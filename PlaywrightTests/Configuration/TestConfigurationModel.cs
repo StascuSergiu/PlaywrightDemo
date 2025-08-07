@@ -66,7 +66,6 @@ public class VideosConfig
     public string VideoPath { get; set; } = string.Empty;
     public bool RecordOnFailure { get; set; }
     public bool RecordOnSuccess { get; set; }
-    public int Fps { get; set; } = 30; // Default 30 FPS (for display/reference)
     public string Quality { get; set; } = "medium"; // low, medium, high
 }
 

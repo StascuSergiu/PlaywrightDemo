@@ -136,9 +136,9 @@ public class BddTestBase
                             
                             // Process video based on configuration
                             var config = ConfigurationManager.Configuration;
-                            if (config.Videos.Fps < 30 || config.Videos.Quality == "low")
+                            if (config.Videos.Quality == "low")
                             {
-                                await ProcessVideoForSize(originalVideoPath, finalVideoPath, config.Videos.Fps, config.Videos.Quality);
+                                await ProcessVideoForSize(originalVideoPath, finalVideoPath, config.Videos.Quality);
                                 
                                 // Delete original if processing succeeded
                                 if (File.Exists(finalVideoPath))
@@ -193,20 +193,15 @@ public class BddTestBase
         }
     }
 
-    private async Task ProcessVideoForSize(string inputPath, string outputPath, int targetFps, string quality)
+    private async Task ProcessVideoForSize(string inputPath, string outputPath, string quality)
     {
         try
         {
-            // Simple frame reduction approach - copy every nth frame to reduce FPS
-            // This is a basic implementation. For production, you'd use FFmpeg or similar
-            var skipFactor = Math.Max(1, 30 / targetFps); // How many frames to skip
+            Console.WriteLine($"Processing video for {quality} quality");
             
-            Console.WriteLine($"Processing video: reducing to {targetFps} FPS (skip factor: {skipFactor}) and {quality} quality");
-            
-            // For now, just copy the file (actual FPS reduction would need FFmpeg)
+            // For now, just copy the file (actual quality processing would need FFmpeg)
             // In a real implementation, you would:
-            // 1. Use FFmpeg to reduce FPS: ffmpeg -i input.webm -r {targetFps} output.webm
-            // 2. Apply quality settings: ffmpeg -i input.webm -crf 35 (higher = lower quality)
+            // 1. Apply quality settings: ffmpeg -i input.webm -crf 35 (higher = lower quality)
             
             await Task.Run(() =>
             {

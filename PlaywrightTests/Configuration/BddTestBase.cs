@@ -3,62 +3,112 @@ using TechTalk.SpecFlow;
 
 namespace PlaywrightTests.Configuration;
 
-[Binding]
 public class BddTestBase
 {
-    protected static IBrowser? Browser;
-    protected static IBrowserContext? Context;
-    protected static IPage? Page;
-    protected static IPlaywright? Playwright;
+    protected IBrowserContext? Context => TestContext.Context;
+    protected IPage? Page => TestContext.Page;
+    private static readonly object _scenarioLock = new();
 
-    [BeforeTestRun]
-    public static async Task BeforeTestRun()
+    protected async Task InitializeScenario(ScenarioContext scenarioContext)
     {
-        Playwright = await Microsoft.Playwright.Playwright.CreateAsync();
-        Browser = await Playwright.Chromium.LaunchAsync(BrowserConfiguration.GetLaunchOptions());
-    }
-
-    [BeforeScenario]
-    public async Task BeforeScenario()
-    {
-        Context = await Browser!.NewContextAsync(BrowserConfiguration.GetDefaultContextOptions());
-        Page = await Context.NewPageAsync();
-        
-        // Set timeouts
-        Page.SetDefaultTimeout(BrowserConfiguration.BddSettings.StepTimeout);
-        Page.SetDefaultNavigationTimeout(TestConfiguration.Timeouts.NavigationTimeout);
-    }
-
-    [AfterScenario]
-    public async Task AfterScenario(ScenarioContext scenarioContext)
-    {
-        if (BrowserConfiguration.BddSettings.TakeScreenshotOnFailure && scenarioContext.TestError != null)
+        lock (_scenarioLock)
         {
-            await TakeScreenshot($"failed_{scenarioContext.ScenarioInfo.Title}");
+            Console.WriteLine($"Initializing scenario: {scenarioContext.ScenarioInfo.Title}");
         }
 
-        await Context?.CloseAsync()!;
+        try
+        {
+            TestContext.Context = await BrowserManager.Instance.CreateContextAsync();
+            TestContext.Page = await TestContext.Context.NewPageAsync();
+            
+            // Set timeouts
+            TestContext.Page.SetDefaultTimeout(BrowserConfiguration.BddSettings.StepTimeout);
+            TestContext.Page.SetDefaultNavigationTimeout(TestConfiguration.Timeouts.NavigationTimeout);
+            
+            Console.WriteLine($"Page created for scenario: {scenarioContext.ScenarioInfo.Title}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error creating scenario context: {ex.Message}");
+            throw;
+        }
     }
 
-    [AfterTestRun]
-    public static async Task AfterTestRun()
+    protected async Task CleanupScenario(ScenarioContext scenarioContext)
     {
-        await Browser?.CloseAsync()!;
-        Playwright?.Dispose();
+        var scenarioTitle = scenarioContext.ScenarioInfo.Title;
+        
+        try
+        {
+            if (BrowserConfiguration.BddSettings.TakeScreenshotOnFailure && scenarioContext.TestError != null)
+            {
+                await TakeScreenshot($"failed_{scenarioTitle}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error taking screenshot for scenario '{scenarioTitle}': {ex.Message}");
+        }
+        
+        try
+        {
+            if (TestContext.Page != null)
+            {
+                await TestContext.Page.CloseAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error closing page for scenario '{scenarioTitle}': {ex.Message}");
+        }
+
+        try
+        {
+            if (TestContext.Context != null)
+            {
+                await TestContext.Context.CloseAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error closing context for scenario '{scenarioTitle}': {ex.Message}");
+        }
+        
+        TestContext.Clear();
+        Console.WriteLine($"Scenario cleanup completed: {scenarioTitle}");
     }
 
     protected async Task TakeScreenshot(string name)
     {
-        var timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
-        var screenshotPath = Path.Combine(BrowserConfiguration.BddSettings.ScreenshotPath, $"{name}_{timestamp}.png");
+        if (Page == null)
+        {
+            Console.WriteLine("Cannot take screenshot: Page is null");
+            return;
+        }
 
-        Directory.CreateDirectory(Path.GetDirectoryName(screenshotPath)!);
-        await Page!.ScreenshotAsync(new PageScreenshotOptions { Path = screenshotPath });
-        
+        try
+        {
+            var timestamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+            var screenshotPath = Path.Combine(BrowserConfiguration.BddSettings.ScreenshotPath, $"{name}_{timestamp}.png");
+
+            Directory.CreateDirectory(Path.GetDirectoryName(screenshotPath)!);
+            await Page.ScreenshotAsync(new PageScreenshotOptions { Path = screenshotPath });
+            
+            Console.WriteLine($"Screenshot saved to: {Path.GetFullPath(screenshotPath)}");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error taking screenshot: {ex.Message}");
+        }
     }
 
     protected async Task NavigateToBaseUrl()
     {
-        await Page!.GotoAsync(TestConfiguration.Urls.BaseUrl);
+        if (Page == null)
+        {
+            throw new InvalidOperationException("Page is not initialized. Make sure BeforeScenario executed properly.");
+        }
+        
+        await Page.GotoAsync(TestConfiguration.Urls.BaseUrl);
     }
 }

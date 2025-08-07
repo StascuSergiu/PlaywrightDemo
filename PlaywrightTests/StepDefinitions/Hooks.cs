@@ -6,6 +6,46 @@ namespace PlaywrightTests.StepDefinitions;
 [Binding]
 public class Hooks : BddTestBase
 {
+    private static bool _testRunInitialized = false;
+
+    [BeforeTestRun]
+    public static async Task BeforeTestRun()
+    {
+        if (!_testRunInitialized)
+        {
+            // Initialize browser manager (singleton)
+            await BrowserManager.Instance.GetBrowserAsync();
+            _testRunInitialized = true;
+            Console.WriteLine("Global test run initialization completed");
+        }
+    }
+
+    [BeforeScenario]
+    public async Task BeforeScenario(ScenarioContext scenarioContext)
+    {
+        await InitializeScenario(scenarioContext);
+    }
+
+    [AfterScenario]
+    public async Task AfterScenario(ScenarioContext scenarioContext)
+    {
+        await CleanupScenario(scenarioContext);
+    }
+
+    [AfterTestRun]
+    public static async Task AfterTestRun()
+    {
+        try
+        {
+            await BrowserManager.Instance.CleanupAsync();
+            Console.WriteLine("Global test run cleanup completed");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error during test run cleanup: {ex.Message}");
+        }
+    }
+
     [BeforeScenario("@smoke")]
     public void BeforeSmokeTest()
     {

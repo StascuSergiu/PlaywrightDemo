@@ -5,8 +5,6 @@ public static class TestConfiguration
     public static class Urls
     {
         public static string BaseUrl => ConfigurationManager.GetBaseUrl();
-        public static string ApiUrl => ConfigurationManager.GetApiUrl();
-        public static string AdminUrl => ConfigurationManager.GetAdminUrl();
     }
 
     public static class Timeouts

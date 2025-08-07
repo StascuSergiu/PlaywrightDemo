@@ -17,7 +17,7 @@ public static class BrowserConfiguration
             IgnoreHTTPSErrors = true,
             AcceptDownloads = true,
             Locale = "en-US",
-            TimezoneId = "Romania", // Adjusted for Romania timezone
+            TimezoneId = "Europe/Bucharest", // Adjusted for Romania timezone
         };
     }
 
@@ -46,20 +46,6 @@ public static class BrowserConfiguration
             Headless = false,
             SlowMo = Math.Max(config.Browser.SlowMo, 500) // Ensure debug mode has some slowmo
         };
-    }
-
-    public static class Browsers
-    {
-        public const string Chromium = "chromium";
-        public const string Firefox = "firefox";
-        public const string Webkit = "webkit";
-    }
-
-    public static class Environments
-    {
-        public const string Development = "dev";
-        public const string Staging = "staging";
-        public const string Production = "prod";
     }
 
     public static class BddSettings

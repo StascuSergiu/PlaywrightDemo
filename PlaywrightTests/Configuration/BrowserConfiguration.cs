@@ -7,7 +7,7 @@ public static class BrowserConfiguration
     public static BrowserNewContextOptions GetDefaultContextOptions()
     {
         var config = ConfigurationManager.Configuration;
-        return new BrowserNewContextOptions
+        var options = new BrowserNewContextOptions
         {
             ViewportSize = new ViewportSize 
             { 
@@ -18,6 +18,33 @@ public static class BrowserConfiguration
             AcceptDownloads = true,
             Locale = "en-US",
             TimezoneId = "Europe/Bucharest", // Adjusted for Romania timezone
+        };
+
+        // Add video recording if enabled
+        if (config.Videos.RecordVideo)
+        {
+            options.RecordVideoDir = config.Videos.VideoPath;
+            
+            // Set video size based on quality setting
+            var (width, height) = GetVideoSizeForQuality(config.Videos.Quality);
+            options.RecordVideoSize = new RecordVideoSize()
+            {
+                Width = width,
+                Height = height
+            };
+        }
+
+        return options;
+    }
+
+    private static (int width, int height) GetVideoSizeForQuality(string quality)
+    {
+        return quality.ToLower() switch
+        {
+            "low" => (640, 360),    // Low quality, smaller file
+            "medium" => (1280, 720), // Medium quality (720p)
+            "high" => (1920, 1080),  // High quality (1080p)
+            _ => (1280, 720)         // Default to medium
         };
     }
 

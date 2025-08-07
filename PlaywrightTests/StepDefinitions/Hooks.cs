@@ -29,6 +29,15 @@ public class Hooks : BddTestBase
     [AfterScenario]
     public async Task AfterScenario(ScenarioContext scenarioContext)
     {
+        // Save video if recording is enabled
+        var config = ConfigurationManager.Configuration;
+        if (config.Videos.RecordVideo && 
+            ((scenarioContext.TestError != null && config.Videos.RecordOnFailure) ||
+             (scenarioContext.TestError == null && config.Videos.RecordOnSuccess)))
+        {
+            await SaveVideoAsync($"scenario_{scenarioContext.ScenarioInfo.Title.Replace(" ", "_")}");
+        }
+
         await CleanupScenario(scenarioContext);
     }
 

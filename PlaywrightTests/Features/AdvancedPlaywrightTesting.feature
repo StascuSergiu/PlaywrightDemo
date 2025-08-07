@@ -9,7 +9,7 @@ Background:
 @smoke
 Scenario: Basic smoke test
     Then the page title should contain "Playwright"
-    And I should see text "Fast and reliable end-to-end testing"
+    And I should see text "Playwright enables reliable end-to-end testing"
 
 @regression
 Scenario: Navigation and interaction test

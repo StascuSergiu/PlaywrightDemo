@@ -4,44 +4,60 @@ public static class TestConfiguration
 {
     public static class Urls
     {
-        public const string BaseUrl = "https://playwright.dev";
-        public const string ApiUrl = "https://api.playwright.dev";
-        
-        // Add more URLs as needed for different environments
-        public static class Development
-        {
-            public const string BaseUrl = "https://dev.playwright.dev";
-            public const string ApiUrl = "https://api-dev.playwright.dev";
-        }
-        
-        public static class Staging
-        {
-            public const string BaseUrl = "https://staging.playwright.dev";
-            public const string ApiUrl = "https://api-staging.playwright.dev";
-        }
+        public static string BaseUrl => ConfigurationManager.GetBaseUrl();
+        public static string ApiUrl => ConfigurationManager.GetApiUrl();
+        public static string AdminUrl => ConfigurationManager.GetAdminUrl();
     }
 
     public static class Timeouts
     {
-        public const int DefaultTimeout = 30000; // 30 seconds
-        public const int NavigationTimeout = 60000; // 60 seconds
-        public const int ActionTimeout = 10000; // 10 seconds
-        public const int ExpectTimeout = 5000; // 5 seconds
+        public static int DefaultTimeout => ConfigurationManager.Configuration.Timeouts.DefaultTimeout;
+        public static int NavigationTimeout => ConfigurationManager.Configuration.Timeouts.NavigationTimeout;
+        public static int ActionTimeout => ConfigurationManager.Configuration.Timeouts.ActionTimeout;
+        public static int ExpectTimeout => ConfigurationManager.Configuration.Timeouts.ExpectTimeout;
     }
 
     public static class TestData
     {
         public static class Users
         {
-            public const string DefaultUser = "test@example.com";
-            public const string DefaultPassword = "TestPassword123!";
+            public static string DefaultUser => ConfigurationManager.Configuration.TestData.Users.DefaultUser;
+            public static string DefaultPassword => ConfigurationManager.Configuration.TestData.Users.DefaultPassword;
+            public static string AdminUser => ConfigurationManager.Configuration.TestData.Users.AdminUser;
+            public static string AdminPassword => ConfigurationManager.Configuration.TestData.Users.AdminPassword;
         }
     }
 
     public static class Screenshots
     {
-        public const string ScreenshotPath = "screenshots";
-        public const bool CaptureOnFailure = true;
-        public const bool CaptureOnSuccess = false;
+        public static string ScreenshotPath => ConfigurationManager.Configuration.Screenshots.ScreenshotPath;
+        public static bool CaptureOnFailure => ConfigurationManager.Configuration.Screenshots.CaptureOnFailure;
+        public static bool CaptureOnSuccess => ConfigurationManager.Configuration.Screenshots.CaptureOnSuccess;
+    }
+
+    public static class Browser
+    {
+        public static bool Headless => ConfigurationManager.Configuration.Browser.Headless;
+        public static int SlowMo => ConfigurationManager.Configuration.Browser.SlowMo;
+        public static (int Width, int Height) Viewport => 
+            (ConfigurationManager.Configuration.Browser.Viewport.Width, 
+             ConfigurationManager.Configuration.Browser.Viewport.Height);
+    }
+
+    public static class Logging
+    {
+        public static string Level => ConfigurationManager.Configuration.Logging.Level;
+        public static bool EnableConsoleOutput => ConfigurationManager.Configuration.Logging.EnableConsoleOutput;
+        public static bool EnableFileOutput => ConfigurationManager.Configuration.Logging.EnableFileOutput;
+    }
+
+    public static class Environment
+    {
+        public static string Current => ConfigurationManager.Configuration.Environment;
+        
+        public static void Set(string environment)
+        {
+            ConfigurationManager.SetEnvironment(environment);
+        }
     }
 }

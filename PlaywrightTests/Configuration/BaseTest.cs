@@ -1,6 +1,5 @@
 using Microsoft.Playwright;
 using Microsoft.Playwright.MSTest;
-using PlaywrightTests.Configuration;
 
 namespace PlaywrightTests.Configuration;
 
@@ -28,8 +27,6 @@ public class BaseTest : PageTest
         var context = await CreateCustomContext(contextOptions);
         return await context.NewPageAsync();
     }
-
-
 
     protected async Task TakeScreenshot(string name)
     {

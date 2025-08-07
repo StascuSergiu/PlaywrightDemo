@@ -6,9 +6,14 @@ public static class BrowserConfiguration
 {
     public static BrowserNewContextOptions GetDefaultContextOptions()
     {
+        var config = ConfigurationManager.Configuration;
         return new BrowserNewContextOptions
         {
-            ViewportSize = new ViewportSize { Width = 1920, Height = 1080 },
+            ViewportSize = new ViewportSize 
+            { 
+                Width = config.Browser.Viewport.Width, 
+                Height = config.Browser.Viewport.Height 
+            },
             IgnoreHTTPSErrors = true,
             AcceptDownloads = true,
             Locale = "en-US",
@@ -16,12 +21,13 @@ public static class BrowserConfiguration
         };
     }
 
-    public static BrowserTypeLaunchOptions GetLaunchOptions(bool headless = false)
+    public static BrowserTypeLaunchOptions GetLaunchOptions(bool? headless = null)
     {
+        var config = ConfigurationManager.Configuration;
         return new BrowserTypeLaunchOptions
         {
-            Headless = headless,
-            SlowMo = 0,
+            Headless = headless ?? config.Browser.Headless,
+            SlowMo = config.Browser.SlowMo,
             Args = new[]
             {
                 "--disable-web-security",
@@ -34,10 +40,11 @@ public static class BrowserConfiguration
 
     public static BrowserTypeLaunchOptions GetDebugLaunchOptions()
     {
+        var config = ConfigurationManager.Configuration;
         return new BrowserTypeLaunchOptions
         {
             Headless = false,
-            SlowMo = 500
+            SlowMo = Math.Max(config.Browser.SlowMo, 500) // Ensure debug mode has some slowmo
         };
     }
 
@@ -57,11 +64,11 @@ public static class BrowserConfiguration
 
     public static class BddSettings
     {
-        public const bool TakeScreenshotOnFailure = true;
-        public const bool TakeScreenshotOnStepFailure = true;
-        public const int StepTimeout = 30000; // 30 seconds
+        public static bool TakeScreenshotOnFailure => ConfigurationManager.Configuration.Screenshots.CaptureOnFailure;
+        public static bool TakeScreenshotOnStepFailure => ConfigurationManager.Configuration.Screenshots.CaptureOnFailure;
+        public static int StepTimeout => ConfigurationManager.Configuration.Timeouts.DefaultTimeout;
         public const bool RecordVideo = false;
         public const string VideoPath = "test-results/videos";
-        public const string ScreenshotPath = "test-results/screenshots";
+        public static string ScreenshotPath => ConfigurationManager.Configuration.Screenshots.ScreenshotPath;
     }
 }

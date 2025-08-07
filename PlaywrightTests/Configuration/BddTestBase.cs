@@ -36,13 +36,18 @@ public class BddTestBase
 
     protected async Task CleanupScenario(ScenarioContext scenarioContext)
     {
-        var scenarioTitle = scenarioContext.ScenarioInfo.Title;
+        var scenarioTitle = scenarioContext.ScenarioInfo.Title.Replace(" ", "_");
         
         try
         {
-            if (BrowserConfiguration.BddSettings.TakeScreenshotOnFailure && scenarioContext.TestError != null)
+            var config = ConfigurationManager.Configuration;
+            
+            // Take screenshot based on configuration
+            if ((scenarioContext.TestError != null && config.Screenshots.CaptureOnFailure) ||
+                (scenarioContext.TestError == null && config.Screenshots.CaptureOnSuccess))
             {
-                await TakeScreenshot($"failed_{scenarioTitle}");
+                var screenshotName = scenarioContext.TestError != null ? $"failed_{scenarioTitle}" : $"success_{scenarioTitle}";
+                await TakeScreenshot(screenshotName, scenarioContext);
             }
         }
         catch (Exception ex)
@@ -78,7 +83,7 @@ public class BddTestBase
         Console.WriteLine($"Scenario cleanup completed: {scenarioTitle}");
     }
 
-    protected async Task TakeScreenshot(string name)
+    protected async Task TakeScreenshot(string name, ScenarioContext? scenarioContext = null)
     {
         if (Page == null)
         {
@@ -94,7 +99,24 @@ public class BddTestBase
             Directory.CreateDirectory(Path.GetDirectoryName(screenshotPath)!);
             await Page.ScreenshotAsync(new PageScreenshotOptions { Path = screenshotPath });
             
-            Console.WriteLine($"Screenshot saved to: {Path.GetFullPath(screenshotPath)}");
+            var fullPath = Path.GetFullPath(screenshotPath);
+            
+            // Add screenshot path to test context messages if available
+            if (scenarioContext != null)
+            {
+                var fileUri = new Uri(fullPath).ToString();
+                
+                // Check if a screenshot entry already exists to avoid duplicates
+                var existingScreenshot = scenarioContext.Keys.FirstOrDefault(k => k.StartsWith("Screenshot"));
+                if (existingScreenshot != null)
+                {
+                    // Replace existing entry
+                    scenarioContext.Remove(existingScreenshot);
+                }
+                
+                scenarioContext.Add("Screenshot", fileUri);
+                Console.WriteLine($"TestContext Messages - Screenshot: {fileUri}");
+            }
         }
         catch (Exception ex)
         {
@@ -102,7 +124,7 @@ public class BddTestBase
         }
     }
     
-    protected async Task SaveVideoAsync(string name)
+    protected async Task SaveVideoAsync(string name, ScenarioContext? scenarioContext = null)
     {
         if (Context == null)
         {
@@ -114,6 +136,7 @@ public class BddTestBase
         {
             // Save videos in a non-blocking way with timeout
             var videoTasks = new List<Task>();
+            var videoPaths = new List<string>();
             
             foreach (var page in Context.Pages)
             {
@@ -131,7 +154,7 @@ public class BddTestBase
                     {
                         try
                         {
-                            var cts = new CancellationTokenSource(TimeSpan.FromSeconds(30)); // 30 second timeout
+                            var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5)); // 5 second timeout
                             await video.SaveAsAsync(originalVideoPath).WaitAsync(cts.Token);
                             
                             // Process video based on configuration
@@ -144,29 +167,36 @@ public class BddTestBase
                                 if (File.Exists(finalVideoPath))
                                 {
                                     File.Delete(originalVideoPath);
-                                    Console.WriteLine($"Processed video saved to: {Path.GetFullPath(finalVideoPath)}");
+                                    var fullPath = Path.GetFullPath(finalVideoPath);
+                                    videoPaths.Add(new Uri(fullPath).ToString());
                                 }
                                 else
                                 {
                                     // If processing failed, rename original to final
                                     File.Move(originalVideoPath, finalVideoPath);
-                                    Console.WriteLine($"Original video saved to: {Path.GetFullPath(finalVideoPath)}");
+                                    var fullPath = Path.GetFullPath(finalVideoPath);
+                                    videoPaths.Add(new Uri(fullPath).ToString());
                                 }
                             }
                             else
                             {
                                 // Just rename original to final
                                 File.Move(originalVideoPath, finalVideoPath);
-                                Console.WriteLine($"Video saved to: {Path.GetFullPath(finalVideoPath)}");
+                                var fullPath = Path.GetFullPath(finalVideoPath);
+                                videoPaths.Add(new Uri(fullPath).ToString());
                             }
                         }
                         catch (OperationCanceledException)
                         {
-                            Console.WriteLine($"Video save timed out for: {originalVideoPath}");
+                            var fullPath = Path.GetFullPath(originalVideoPath);
+                            var fileUri = new Uri(fullPath).ToString();
+                            Console.WriteLine($"Video save timed out for: {fileUri}");
                         }
                         catch (Exception videoEx)
                         {
-                            Console.WriteLine($"Error saving individual video to {originalVideoPath}: {videoEx.Message}");
+                            var fullPath = Path.GetFullPath(originalVideoPath);
+                            var fileUri = new Uri(fullPath).ToString();
+                            Console.WriteLine($"Error saving individual video to {fileUri}: {videoEx.Message}");
                         }
                     });
                     
@@ -179,7 +209,18 @@ public class BddTestBase
             {
                 try
                 {
-                    await Task.WhenAll(videoTasks).WaitAsync(TimeSpan.FromSeconds(45));
+                    await Task.WhenAll(videoTasks).WaitAsync(TimeSpan.FromSeconds(10));
+                    
+                    // Add video paths to test context messages if available
+                    if (scenarioContext != null && videoPaths.Any())
+                    {
+                        for (int i = 0; i < videoPaths.Count; i++)
+                        {
+                            var key = videoPaths.Count == 1 ? "Video" : $"Video_{i + 1}";
+                            scenarioContext.Add(key, videoPaths[i]);
+                            Console.WriteLine($"TestContext Messages - {key}: {videoPaths[i]}");
+                        }
+                    }
                 }
                 catch (TimeoutException)
                 {
@@ -198,10 +239,6 @@ public class BddTestBase
         try
         {
             Console.WriteLine($"Processing video for {quality} quality");
-            
-            // For now, just copy the file (actual quality processing would need FFmpeg)
-            // In a real implementation, you would:
-            // 1. Apply quality settings: ffmpeg -i input.webm -crf 35 (higher = lower quality)
             
             await Task.Run(() =>
             {

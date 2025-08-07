@@ -35,7 +35,7 @@ public class Hooks : BddTestBase
             ((scenarioContext.TestError != null && config.Videos.RecordOnFailure) ||
              (scenarioContext.TestError == null && config.Videos.RecordOnSuccess)))
         {
-            await SaveVideoAsync($"scenario_{scenarioContext.ScenarioInfo.Title.Replace(" ", "_")}");
+            await SaveVideoAsync($"scenario_{scenarioContext.ScenarioInfo.Title.Replace(" ", "_")}", scenarioContext);
         }
 
         await CleanupScenario(scenarioContext);

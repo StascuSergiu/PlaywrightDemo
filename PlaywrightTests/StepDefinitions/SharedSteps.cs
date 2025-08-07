@@ -8,6 +8,12 @@ namespace PlaywrightTests.StepDefinitions;
 [Binding]
 public class SharedSteps : BddTestBase
 {
+    private readonly ScenarioContext _scenarioContext;
+
+    public SharedSteps(ScenarioContext scenarioContext)
+    {
+        _scenarioContext = scenarioContext;
+    }
     [Given(@"I wait for (.*) seconds")]
     [When(@"I wait for (.*) seconds")]
     public async Task WhenIWaitForSeconds(int seconds)
@@ -61,7 +67,7 @@ public class SharedSteps : BddTestBase
     [When(@"I take a screenshot named ""(.*)""")]
     public async Task WhenITakeAScreenshotNamed(string name)
     {
-        await TakeScreenshot(name);
+        await TakeScreenshot(name, _scenarioContext);
     }
 
     private static ILocatorAssertions Expect(ILocator locator) => Assertions.Expect(locator);

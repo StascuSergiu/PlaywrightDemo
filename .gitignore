@@ -363,6 +363,10 @@ Thumbs.db
 .env.test
 .env.production
 
+# Local configuration overrides
+appsettings.local.json
+appsettings.*.local.json
+
 # User-specific files
 *.suo
 *.user

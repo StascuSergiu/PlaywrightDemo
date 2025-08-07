@@ -50,10 +50,10 @@ public static class ConfigurationManager
         // Try different possible paths for configuration files
         var possiblePaths = new[]
         {
-            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Configuration"),
-            Path.Combine(Directory.GetCurrentDirectory(), "Configuration"),
             AppDomain.CurrentDomain.BaseDirectory,
-            Directory.GetCurrentDirectory()
+            Directory.GetCurrentDirectory(),
+            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Configuration"),
+            Path.Combine(Directory.GetCurrentDirectory(), "Configuration")
         };
 
         foreach (var path in possiblePaths)

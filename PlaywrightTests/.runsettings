@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <RunConfiguration>
+    <!-- Maximum number of parallel test workers -->
+    <MaxCpuCount>4</MaxCpuCount>
+    <!-- Run tests in parallel within the assembly -->
+    <DisableParallelization>false</DisableParallelization>
+  </RunConfiguration>
+  
+  <MSTest>
+    <!-- Enable parallel execution -->
+    <Parallelize>
+      <Workers>4</Workers>
+      <Scope>ClassLevel</Scope>
+    </Parallelize>
+    <!-- Timeout for individual tests (in milliseconds) -->
+    <TestTimeout>120000</TestTimeout>
+  </MSTest>
+  
+  <TestRunParameters>
+    <!-- Additional parameters can be added here -->
+  </TestRunParameters>
+</RunSettings>

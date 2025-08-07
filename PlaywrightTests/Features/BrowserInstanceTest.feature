@@ -6,7 +6,6 @@ Feature: Browser Instance Management
 @smoke
 Scenario: First test scenario
     Given I am on the Playwright homepage
-    When I print the current configuration
     Then the page title should contain "Playwright"
 
 @smoke

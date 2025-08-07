@@ -16,6 +16,7 @@ public class SharedSteps : BddTestBase
     }
     [Given(@"I wait for (.*) seconds")]
     [When(@"I wait for (.*) seconds")]
+    [Then(@"I wait for (.*) seconds")]
     public async Task WhenIWaitForSeconds(int seconds)
     {
         await Page!.WaitForTimeoutAsync(seconds * 1000);

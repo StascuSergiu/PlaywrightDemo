@@ -47,33 +47,10 @@ public class Hooks : BddTestBase
         try
         {
             await BrowserManager.Instance.CleanupAsync();
-            Console.WriteLine("Global test run cleanup completed");
         }
         catch (Exception ex)
         {
             Console.WriteLine($"Error during test run cleanup: {ex.Message}");
-        }
-    }
-
-    [BeforeScenario("@smoke")]
-    public void BeforeSmokeTest()
-    {
-        Console.WriteLine("Running smoke test - quick validation");
-    }
-
-    [BeforeScenario("@regression")]
-    public void BeforeRegressionTest()
-    {
-        Console.WriteLine("Running regression test - comprehensive validation");
-    }
-
-    [AfterScenario("@datadriven")]
-    public async Task AfterDataDrivenTest(ScenarioContext scenarioContext)
-    {
-        Console.WriteLine($"Data-driven test completed: {scenarioContext.ScenarioInfo.Title}");
-        if (BrowserConfiguration.BddSettings.TakeScreenshotOnStepFailure)
-        {
-            await TakeScreenshot($"datadriven_{scenarioContext.ScenarioInfo.Title}");
         }
     }
 
